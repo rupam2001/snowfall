@@ -141,6 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(toggle("Accumulate Snow", s.accumulate) { s.accumulate.toggle() })
         menu.addItem(toggle("Snow Settles on Windows", s.snowOnWindows) { s.snowOnWindows.toggle() })
+        menu.addItem(toggle("Windows Shield Snow", s.windowShield) { s.windowShield.toggle() })
         menu.addItem(submenu("Melting", Settings.Melt.allCases, s.melt, { $0.title }) { s.melt = $0 })
         menu.addItem(submenu("Maximum Depth", Settings.Depth.allCases, s.depth, { $0.title }) { s.depth = $0 })
         menu.addItem(action("Clear All Snow  ⌃⌥⌘C") { [weak self] in self?.clearSnow() })

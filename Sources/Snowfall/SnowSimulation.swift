@@ -38,6 +38,8 @@ final class SnowSimulation {
     private var ledgeList: [SnowPile] = []
     private var dormant: [Int: (heights: [Float], at: Float)] = [:]
     private var trackerGeneration = -1
+    /// Window bodies (display-local, x0, x1, bottom, top) that snow can't pass through.
+    private var shields: [(x0: Float, x1: Float, y0: Float, y1: Float)] = []
 
     /// Global frame of the display (AppKit coordinates) – updated by the renderer.
     var screenFrame: CGRect
@@ -153,6 +155,18 @@ final class SnowSimulation {
         let tracker = WindowTracker.shared
         guard tracker.generation != trackerGeneration else { return }
         trackerGeneration = tracker.generation
+
+        // Windows act as shields: snow stops at their top and never falls across their face.
+        if s.windowShield, s.layer == .aboveWindows {
+            shields = tracker.windows.compactMap { w in
+                let f = w.frame.intersection(screenFrame)
+                guard !f.isNull, f.width > 40, f.height > 20 else { return nil }
+                return (Float(f.minX - screenFrame.minX), Float(f.maxX - screenFrame.minX),
+                        Float(f.minY - screenFrame.minY), Float(f.maxY - screenFrame.minY - 4))
+            }
+        } else {
+            shields = []
+        }
 
         guard s.snowOnWindows, s.layer == .aboveWindows else {
             for (id, p) in ledges { dormant[id] = (p.heights, time) }
@@ -310,6 +324,12 @@ final class SnowSimulation {
         return newY <= ground.surfaceY(at: x) ? ground : nil
     }
 
+    @inline(__always)
+    private func isShielded(_ x: Float, _ y: Float) -> Bool {
+        for r in shields where x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1 { return true }
+        return false
+    }
+
     private func updateFlakes(dt: Float) {
         let wind = WindField.shared
         let accumulate = Settings.shared.accumulate && !melting
@@ -322,6 +342,7 @@ final class SnowSimulation {
         while i < flakes.count {
             var f = flakes[i]
             var remove = false
+            let shielded = !shields.isEmpty
 
             if f.debris {
                 let oldBottom = f.y - f.size * 0.5
@@ -347,6 +368,7 @@ final class SnowSimulation {
                     }
                 }
                 if f.life <= 0 || f.y < -20 || f.x < -60 || f.x > width + 60 { remove = true }
+                if shielded, !remove, isShielded(f.x, f.y) { remove = true }
             } else {
                 let oldBottom = f.y - f.size * 0.3
                 let lightness = max(0.35, 1.25 - f.size / 10)
@@ -370,7 +392,7 @@ final class SnowSimulation {
                     let sway = f.swayAmp * sin(time * f.swayFreq + f.phase)
                     let px = min(max(f.x + sway, 0), width - 1)
                     // Distant flakes fall "behind" windows; nearer ones settle on them.
-                    if let pile = landing(x: px, from: oldBottom, to: f.y - f.size * 0.3, ledgesToo: f.depth > 0.25) {
+                    if let pile = landing(x: px, from: oldBottom, to: f.y - f.size * 0.3, ledgesToo: f.depth > 0.25 || shielded) {
                         if f.deposits {
                             let drift = pile.isGround ? driftFactor(at: px) : 1
                             pile.deposit(x: px, volume: 0.32 * f.size * f.size, drift: drift,
@@ -381,6 +403,7 @@ final class SnowSimulation {
                 } else if f.y < -f.size * 2 {
                     remove = true
                 }
+                if shielded, !remove, isShielded(f.x, f.y) { remove = true }
             }
 
             if remove {

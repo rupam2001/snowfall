@@ -81,6 +81,7 @@ final class Settings {
     var interactionMode: Bool { get { bool("interactionMode", false) } set { set(newValue, "interactionMode") } }
     var showBrush: Bool { get { bool("showBrush", true) } set { set(newValue, "showBrush") } }
     var snowOnWindows: Bool { get { bool("snowOnWindows", true) } set { set(newValue, "snowOnWindows") } }
+    var windowShield: Bool { get { bool("windowShield", true) } set { set(newValue, "windowShield") } }
     var tiltEnabled: Bool { get { bool("tiltEnabled", true) } set { set(newValue, "tiltEnabled") } }
     var invertTilt: Bool { get { bool("invertTilt", false) } set { set(newValue, "invertTilt") } }
 

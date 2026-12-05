@@ -116,6 +116,7 @@ git pull
 | **Wind Gusts** | Occasional strong gusts that sweep across the screen and lift powder off the drifts. |
 | **Accumulate Snow** | Let snow settle at all. Turn it off for falling snow only. |
 | **Snow Settles on Windows** | Let snow collect on the top edges of app windows. |
+| **Windows Shield Snow** | Windows block the snow: it stops at the top edge and never falls across the window, so what you are working on stays clear. On by default. |
 | **Melting** | Never, Slow, Natural (default), Fast. Controls how deep the snow gets before melting balances the snowfall. |
 | **Maximum Depth** | The hard limit on how deep a drift can get. |
 | **Clear All Snow** | Melt all settled snow quickly. |
