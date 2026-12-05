@@ -10,6 +10,23 @@ A native macOS menu-bar app that makes it snow on your desktop, built with Swift
 - Every so often **Santa's sleigh** flies across the sky, pulled by galloping reindeer led by Rudolph and trailing golden sparkles.
 - The overlay lets clicks, scrolling and typing straight through, so your Mac works normally.
 
+## Download
+
+**[⬇ Download Snowfall.dmg](https://github.com/rupam2001/snowfall/releases/latest/download/Snowfall.dmg)**: works on Apple Silicon and Intel Macs, macOS 13 or later.
+
+1. Open the downloaded `Snowfall.dmg` and drag **Snowfall** into **Applications**.
+2. Open **Snowfall** from Applications. The ❄️ icon appears in your menu bar.
+
+**The first launch shows a security warning.** Snowfall is free and open source, but it isn't signed with a paid Apple Developer ID, so macOS says it "cannot be verified". It's a one-time step:
+
+1. Open Snowfall once and click **Done** (or **OK**) on the warning.
+2. Go to **System Settings → Privacy & Security**, scroll to the *Security* section, and click **Open Anyway** next to "Snowfall was blocked".
+3. Confirm with your password or Touch ID, and click **Open**.
+
+Or, if you prefer Terminal: `xattr -dr com.apple.quarantine /Applications/Snowfall.app`
+
+You can also [build it from source](#installation) instead, which has no warning.
+
 ## Requirements
 
 - macOS 13 Ventura or later. Apple Silicon or Intel.
