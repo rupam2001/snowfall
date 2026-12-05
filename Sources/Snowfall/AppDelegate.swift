@@ -102,6 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 case 1: app.toggleInteraction()
                 case 2: app.clearSnow()
                 case 3: app.togglePause()
+                case 4: SantaScheduler.shared.sendNow()
                 default: break
                 }
             }
@@ -110,7 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let mods = UInt32(controlKey | optionKey | cmdKey)
         let sig = OSType(0x534E4F57) // 'SNOW'
-        for (id, key) in [(UInt32(1), kVK_ANSI_S), (2, kVK_ANSI_C), (3, kVK_ANSI_P)] {
+        for (id, key) in [(UInt32(1), kVK_ANSI_S), (2, kVK_ANSI_C), (3, kVK_ANSI_P), (4, kVK_ANSI_X)] {
             var ref: EventHotKeyRef?
             RegisterEventHotKey(UInt32(key), mods, EventHotKeyID(signature: sig, id: id),
                                 GetApplicationEventTarget(), 0, &ref)
@@ -163,6 +164,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(toggle("Reverse Tilt Direction", s.invertTilt) { s.invertTilt.toggle() })
             menu.addItem(action("Set Current Position as Level") { TiltSensor.shared.recalibrate() })
         }
+
+        menu.addItem(.separator())
+        menu.addItem(submenu("Santa's Sleigh", Settings.Santa.allCases, s.santa, { $0.title }) { s.santa = $0 })
+        menu.addItem(action("Send Santa Now  ⌃⌥⌘X") { SantaScheduler.shared.sendNow() })
 
         menu.addItem(.separator())
         menu.addItem(submenu("Snow Layer", Settings.Layer.allCases, s.layer, { $0.title }) { s.layer = $0 })

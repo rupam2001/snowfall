@@ -7,6 +7,7 @@ A native macOS menu-bar app that makes it snow on your desktop, built with Swift
 - Dig through it with a **snow shovel** by holding ⌥ Option.
 - Snow **melts** naturally, so it never takes over your screen.
 - On Apple Silicon MacBooks, **tilt** the Mac and the snow slides off. **Shake** it and the snow jumps.
+- Every so often **Santa's sleigh** flies across the sky, pulled by galloping reindeer led by Rudolph and trailing golden sparkles.
 - The overlay lets clicks, scrolling and typing straight through, so your Mac works normally.
 
 ## Requirements
@@ -83,6 +84,7 @@ git pull
 | **⌃⌥⌘S** | Interaction mode on/off: the shovel follows the mouse without holding a key |
 | **⌃⌥⌘C** | Clear all snow (it melts away) |
 | **⌃⌥⌘P** | Pause / resume the animation |
+| **⌃⌥⌘X** | Send Santa's sleigh across the screen your mouse is on |
 
 ### Menu reference
 
@@ -105,6 +107,8 @@ git pull
 | **Tilt & Shake to Slide Snow** | Use the MacBook's motion sensor. |
 | **Reverse Tilt Direction** | Turn this on if snow slides uphill on your Mac. |
 | **Set Current Position as Level** | Treat the way the Mac is sitting right now as flat. Use it if snow drifts off on its own while the Mac is on a sloped surface. |
+| **Santa's Sleigh** | How often Santa flies by: Never, Rarely (about every 15 min), Occasionally (about every 5 min, the default) or Often (about every 90 s). The first flight comes about half a minute after launch. |
+| **Send Santa Now** | Send the sleigh across the display your mouse is on right away. |
 | **Snow Layer** | *Above All Windows* (default) or *On Desktop*, where snow falls behind your windows and window ledges are off. |
 
 ### Tips
@@ -143,6 +147,7 @@ git pull
 - **`SnowPile`**: one height map (ground or window ledge) with deposit, slumping, melting, tilt sliding, carving and spilling.
 - **`WindowTracker`**: on-screen app windows, front to back, used for ledges and to work out which parts of each top edge are covered.
 - **`TiltSensor`**: reads the built-in accelerometer on Apple Silicon MacBooks through IOKit HID (vendor usage page `0xFF00`, usage 3, `AppleSPUHIDDevice`), 100 times a second, with no root or permissions. The filtered gravity gives the tilt angle, and sudden changes in it count as shakes. The tilt only applies to the built-in display; external monitors don't move. If snow slides the wrong way, use **Reverse Tilt Direction**. **Set Current Position as Level** sets a new zero point. Macs without the sensor ignore the feature.
+- **`SantaArt`** / **`Santa`**: the sleigh, Santa (two waving poses), four reindeer gallop frames, a glow and a solid cell are drawn with Core Graphics into one mip-mapped texture atlas at launch. No image files are bundled. A flight follows a gentle sine-wave path. Each reindeer follows the same curve a little ahead, so the team snakes along it. Each one bobs and gallops out of step with the others, and they're joined by reins. Rudolph's nose glows, and a trail of golden four-point sparkles drifts down behind the sleigh. Flights are shared across displays, so only one display has Santa at a time.
 - **`WindField`**: one wind field shared by all displays. It combines a slowly wandering prevailing wind, turbulence, and occasional gusts that travel across the screen as a wave.
 - **`Shaders.swift`**: flakes are drawn procedurally: soft blobs, six-armed dendrites, hexagonal plates and needles. Each has a faint cool halo so it shows up on white windows. The shovel is drawn the same way: a red blade with ribs and a metal wear strip, a wooden shaft and a D-grip. Snow fills the blade as you dig. The ground pass samples the height map with Catmull-Rom interpolation and adds slope lighting, subsurface blue at depth, valley shading, grain, sparkles and a soft powdery edge.
 

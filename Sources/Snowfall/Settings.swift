@@ -34,6 +34,13 @@ final class Settings {
         var base: Float { [0, 0.03, 0.06, 0.15][rawValue] }
     }
 
+    enum Santa: Int, CaseIterable {
+        case off, rare, occasional, frequent
+        var title: String { ["Never", "Rarely (≈ every 15 min)", "Occasionally (≈ every 5 min)", "Often (≈ every 90 s)"][rawValue] }
+        /// Mean seconds between flights.
+        var interval: Double { [0, 900, 300, 90][rawValue] }
+    }
+
     enum Brush: Int, CaseIterable {
         case small, medium, large, huge
         var title: String { ["Small", "Medium", "Large", "Huge"][rawValue] }
@@ -76,6 +83,11 @@ final class Settings {
     var snowOnWindows: Bool { get { bool("snowOnWindows", true) } set { set(newValue, "snowOnWindows") } }
     var tiltEnabled: Bool { get { bool("tiltEnabled", true) } set { set(newValue, "tiltEnabled") } }
     var invertTilt: Bool { get { bool("invertTilt", false) } set { set(newValue, "invertTilt") } }
+
+    var santa: Santa {
+        get { Santa(rawValue: int("santa", Santa.occasional.rawValue)) ?? .occasional }
+        set { set(newValue.rawValue, "santa") }
+    }
 
     var melt: Melt {
         get { Melt(rawValue: int("melt", Melt.natural.rawValue)) ?? .natural }

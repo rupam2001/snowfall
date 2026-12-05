@@ -8,7 +8,7 @@ struct FlakeInstance {
 }
 
 enum FlakeShape: Float {
-    case soft = 0, dendrite = 1, plate = 2, ring = 3, needle = 4, shovel = 5
+    case soft = 0, dendrite = 1, plate = 2, ring = 3, needle = 4, shovel = 5, sparkle = 6
 }
 
 private struct Flake {

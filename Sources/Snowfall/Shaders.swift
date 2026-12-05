@@ -188,6 +188,18 @@ fragment float4 flakeFragment(FlakeOut in [[stage_in]], constant Uniforms& u [[b
     float a = 0.0;
     int shape = int(in.shape + 0.5);
 
+    if (shape == 6) {
+        // Golden four-point sparkle from the sleigh's trail.
+        float2 q = abs(uv);
+        float star = max(smoothstep(0.16, 0.0, q.y) * smoothstep(1.0, 0.0, q.x),
+                         smoothstep(0.16, 0.0, q.x) * smoothstep(1.0, 0.0, q.y));
+        float core = exp(-r * r * 9.0);
+        float glow = exp(-r * r * 2.2) * 0.35;
+        float a6 = clamp(star + core + glow, 0.0, 1.0);
+        float3 gold = mix(float3(1.0, 0.80, 0.38), float3(1.0, 0.97, 0.88), clamp(core + in.seed * 0.5, 0.0, 1.0));
+        return float4(gold * a6, a6) * in.alpha;
+    }
+
     if (shape == 5) {
         return shovel(uv, in.soft, 1.0 / in.pxRadius, u.time);
     }
@@ -234,6 +246,46 @@ fragment float4 flakeFragment(FlakeOut in [[stage_in]], constant Uniforms& u [[b
     float alpha = a + shadow * (1.0 - a);
     float3 col = snow * a + shadowCol * shadow * (1.0 - a);
     return float4(col, alpha) * in.alpha;
+}
+
+// ---------------------------------------------------------------- sprites (Santa)
+
+struct SpriteInstance {
+    float x, y, w, h, rot, cell, flip, alpha, r, g, b, cells;
+};
+
+struct SpriteOut {
+    float4 position [[position]];
+    float2 uv;
+    float  alpha;
+    float3 tint;
+};
+
+vertex SpriteOut spriteVertex(uint vid [[vertex_id]],
+                              uint iid [[instance_id]],
+                              const device SpriteInstance* inst [[buffer(0)]],
+                              constant Uniforms& u [[buffer(1)]]) {
+    SpriteInstance s = inst[iid];
+    float2 corner = float2((vid & 1) ? 1.0 : -1.0, (vid & 2) ? 1.0 : -1.0);
+    float2 local = corner * float2(s.w, s.h) * 0.5;
+    float c = cos(s.rot), sn = sin(s.rot);
+    float2 p = float2(s.x, s.y) + float2(local.x * c - local.y * sn, local.x * sn + local.y * c);
+    SpriteOut o;
+    o.position = float4(p / u.viewSize * 2.0 - 1.0, 0.0, 1.0);
+    float uu = corner.x * s.flip * 0.5 + 0.5;
+    // Inset slightly so mip levels don't bleed between atlas cells.
+    uu = mix(0.004, 0.996, uu);
+    o.uv = float2((s.cell + uu) / s.cells, 1.0 - (corner.y * 0.5 + 0.5));
+    o.alpha = s.alpha;
+    o.tint = float3(s.r, s.g, s.b);
+    return o;
+}
+
+fragment float4 spriteFragment(SpriteOut in [[stage_in]],
+                               texture2d<float> atlas [[texture(0)]],
+                               sampler smp [[sampler(0)]]) {
+    float4 c = atlas.sample(smp, in.uv);   // premultiplied
+    return float4(c.rgb * in.tint, c.a) * in.alpha;
 }
 
 // ---------------------------------------------------------------- ground

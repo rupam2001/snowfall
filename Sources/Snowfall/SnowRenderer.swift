@@ -19,6 +19,9 @@ final class MetalContext {
     let queue: MTLCommandQueue
     let flakePipeline: MTLRenderPipelineState
     let groundPipeline: MTLRenderPipelineState
+    let spritePipeline: MTLRenderPipelineState
+    let santaAtlas: MTLTexture?
+    let sampler: MTLSamplerState
 
     private init() {
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else {
@@ -44,9 +47,15 @@ final class MetalContext {
             }
             flakePipeline = try pipeline("flakeVertex", "flakeFragment")
             groundPipeline = try pipeline("groundVertex", "groundFragment")
+            spritePipeline = try pipeline("spriteVertex", "spriteFragment")
         } catch {
             fatalError("Shader compilation failed: \(error)")
         }
+        santaAtlas = SantaArt.makeTexture(device: device, queue: queue)
+        let sd = MTLSamplerDescriptor()
+        sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .linear
+        sd.sAddressMode = .clampToEdge; sd.tAddressMode = .clampToEdge
+        sampler = device.makeSamplerState(descriptor: sd)!
     }
 }
 
@@ -62,6 +71,10 @@ final class SnowRenderer: NSObject, MTKViewDelegate {
     private static let inflight = 3
     private let semaphore = DispatchSemaphore(value: SnowRenderer.inflight)
     private var instanceBuffers: [MTLBuffer?] = Array(repeating: nil, count: SnowRenderer.inflight)
+    private var spriteBuffers: [MTLBuffer?] = Array(repeating: nil, count: SnowRenderer.inflight)
+    private var sprites: [SpriteInstance] = []
+    private var santa: SantaFlight?
+    private var displayID: CGDirectDisplayID = 0
     private var heightBuffers: [MTLBuffer?] = Array(repeating: nil, count: SnowRenderer.inflight)
     private var frameIndex = 0
     private var instances: [FlakeInstance] = []
@@ -80,6 +93,7 @@ final class SnowRenderer: NSObject, MTKViewDelegate {
         self.screen = screen
         self.screenOrigin = screen.frame.origin
         isBuiltIn = screen.displayID.map { CGDisplayIsBuiltin($0) != 0 } ?? false
+        displayID = screen.displayID ?? 0
         simulation.screenFrame = screen.frame
         simulation.visibleTop = screen.visibleFrame.maxY
     }
@@ -104,6 +118,21 @@ final class SnowRenderer: NSObject, MTKViewDelegate {
                         tilt: tiltOn ? sensor.tilt : 0, shake: tiltOn ? sensor.shake : 0)
 
         simulation.buildInstances(into: &instances)
+
+        // Santa's sleigh.
+        if santa == nil, SantaScheduler.shared.shouldStart(display: displayID, now: now) {
+            santa = SantaFlight(width: simulation.width, height: simulation.height)
+        }
+        sprites.removeAll(keepingCapacity: true)
+        if let flight = santa {
+            flight.update(dt: min(dt, 0.1))
+            flight.appendSprites(into: &sprites)
+            flight.appendSparkles(into: &instances)
+            if flight.finished {
+                santa = nil
+                SantaScheduler.shared.flightEnded(now: now)
+            }
+        }
 
         semaphore.wait()
         frameIndex = (frameIndex + 1) % SnowRenderer.inflight
@@ -154,6 +183,21 @@ final class SnowRenderer: NSObject, MTKViewDelegate {
                 enc.setFragmentBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
                 enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
             }
+        }
+
+        // Santa flies behind the falling snow.
+        if !sprites.isEmpty, let atlas = ctx.santaAtlas {
+            let length = sprites.count * MemoryLayout<SpriteInstance>.stride
+            let sb = buffer(&spriteBuffers, minLength: length)
+            sprites.withUnsafeBytes { raw in
+                sb.contents().copyMemory(from: raw.baseAddress!, byteCount: raw.count)
+            }
+            enc.setRenderPipelineState(ctx.spritePipeline)
+            enc.setVertexBuffer(sb, offset: 0, index: 0)
+            enc.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
+            enc.setFragmentTexture(atlas, index: 0)
+            enc.setFragmentSamplerState(ctx.sampler, index: 0)
+            enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: sprites.count)
         }
 
         // Falling flakes, debris and brush ring.
