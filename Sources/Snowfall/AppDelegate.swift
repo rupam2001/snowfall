@@ -173,6 +173,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(submenu("Snow Layer", Settings.Layer.allCases, s.layer, { $0.title }) { s.layer = $0 })
 
         menu.addItem(.separator())
+        // Opens the page in the browser; the app itself still makes no network connections.
+        menu.addItem(action("☕ Buy Me a Coffee…") {
+            if let url = URL(string: "https://rjdas.com/coffee?app=snowfall") { NSWorkspace.shared.open(url) }
+        })
+        menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Snowfall", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 

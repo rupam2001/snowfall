@@ -10,6 +10,8 @@ A native macOS menu-bar app that makes it snow on your desktop, built with Swift
 - Every so often **Santa's sleigh** flies across the sky, pulled by galloping reindeer led by Rudolph and trailing golden sparkles.
 - The overlay lets clicks, scrolling and typing straight through, so your Mac works normally.
 
+Free, with no ads or tracking. If you enjoy it, you can **[☕ buy me a coffee](https://rjdas.com/coffee?app=snowfall)**. There's also a link in the app's menu.
+
 ## Download
 
 **[⬇ Download Snowfall.dmg](https://github.com/rupam2001/snowfall/releases/latest/download/Snowfall.dmg)**: works on Apple Silicon and Intel Macs, macOS 13 or later.
